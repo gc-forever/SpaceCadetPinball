@@ -96,11 +96,21 @@ Mix_Music* midi::load_track(std::string fileName)
 	// FT has music in two formats, depending on version: MIDI in 16bit, MIDS in 32bit.
 	// 3DPB music is MIDI only.
 	auto basePath = pinball::make_path_name(fileName);
-	for (int i = 0; i <= 1 && !audio; i++)
+	for (int i = 0; i <= 2 && !audio; i++)
 	{
 		if (i == 0)
 		{
-			auto filePath = basePath + ".ogg";
+			auto filePath = basePath + ".OGG";
+			auto fileHandle = fopen(filePath.c_str(), "rb");
+			if (fileHandle)
+			{
+				fclose(fileHandle);
+				audio = Mix_LoadMUS(filePath.c_str());
+			}
+		}
+		else if (i == 1)
+		{
+			auto filePath = basePath + ".MID";
 			auto fileHandle = fopen(filePath.c_str(), "rb");
 			if (fileHandle)
 			{
