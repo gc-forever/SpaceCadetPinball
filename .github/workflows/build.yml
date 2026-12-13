@@ -1,0 +1,44 @@
+name: Nightly build
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build SpaceCadetPinball
+    runs-on: ubuntu-latest
+    container: ghcr.io/extremscorner/libogc2:latest
+
+    steps:
+    - name: Install packages
+      run: |
+        sudo rm /etc/dpkg/dpkg.cfg.d/docker
+        sudo apt-get update
+        sudo apt-get install -y freepats
+
+    - name: Checkout SpaceCadetPinball
+      uses: actions/checkout@main
+      with:
+        path: SpaceCadetPinball
+        fetch-depth: 0
+
+    - name: Build SpaceCadetPinball
+      run: |
+        make -f Makefile.gc
+        mkdir -p sd/etc/timidity
+        mkdir -p sd/usr/share/timidity
+        cp SpaceCadetPinball.dol sd/apps/SpaceCadetPinball/default.dol
+        cp /usr/share/doc/freepats/examples/crude.cfg sd/etc/timidity/timidity.cfg
+        cp -r /usr/share/midi/freepats/* sd/usr/share/timidity
+      working-directory: SpaceCadetPinball
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@main
+      with:
+        name: SpaceCadetPinball-GC
+        path: |
+          SpaceCadetPinball/sd/*
+          !SpaceCadetPinball/sd/apps/SpaceCadetPinball/icon.png
+          !SpaceCadetPinball/sd/apps/SpaceCadetPinball/meta.xml
