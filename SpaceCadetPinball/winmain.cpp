@@ -46,7 +46,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 
 	// Set the base path for PINBALL.DAT
 
-	BasePath = (char *)"sd:/apps/SpaceCadetPinball/Data/";
+	BasePath = (char *)"/apps/SpaceCadetPinball/Data/";
 
 	pinball::quickFlag = 0; // strstr(lpCmdLine, "-quick") != nullptr;
 	DatFileName = options::get_string("Pinball Data", pinball::get_rc_string(168, 0));
@@ -131,9 +131,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 
 	// Begin main loop
 
-	bQuit = false;
-
-	while (!bQuit)
+	while (SYS_MainLoop())
 	{
 		// Input
 
@@ -287,12 +285,12 @@ void winmain::PrintFatalError(const char *message, ...)
 			break;
 
 		VIDEO_Flush();
-		VIDEO_WaitVSync();
+		VIDEO_WaitForFlush();
 	}
 
 	VIDEO_SetBlack(true);
 	VIDEO_Flush();
-	VIDEO_WaitVSync();
+	VIDEO_WaitForFlush();
 
 	exit(EXIT_FAILURE);
 	// svcBreak(USERBREAK_ASSERT);

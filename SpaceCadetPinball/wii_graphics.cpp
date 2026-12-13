@@ -29,8 +29,8 @@ void wii_graphics::Initialize()
     printf("Antialiasing: %u\n", rmode->aa);
     printf("Field rendering: %u\n\n", rmode->field_rendering);
 
-    frameBuffer[0] = MEM_K0_TO_K1(SYS_AllocateFramebuffer(rmode));
-    frameBuffer[1] = MEM_K0_TO_K1(SYS_AllocateFramebuffer(rmode));
+    frameBuffer[0] = SYS_AllocateFramebuffer(rmode);
+    frameBuffer[1] = SYS_AllocateFramebuffer(rmode);
     currentFramebuffer = 0;
 
     // if (CONF_GetAspectRatio() == CONF_ASPECT_16_9)
@@ -53,23 +53,15 @@ void wii_graphics::Initialize()
     //     rmode->viYOrigin = (VI_MAX_HEIGHT_NTSC - rmode->viHeight) / 2;
     // }
 
-    rmode->viWidth = 640;
-    rmode->viHeight = 448;
-    rmode->fbWidth = 640;
-    rmode->efbHeight = 448;
-    rmode->xfbHeight = 448;
-    rmode->viXOrigin = (VI_MAX_WIDTH_NTSC - rmode->viWidth) >> 1;
-    rmode->viYOrigin = (VI_MAX_HEIGHT_NTSC - rmode->viHeight) >> 1;
+    GX_AdjustForOverscan(rmode, rmode, 0, 16);
 
     // Set some video properties
 
     VIDEO_Configure(rmode);
     SetNextFramebuffer(currentFramebuffer);
-    VIDEO_SetBlack(FALSE);
+    VIDEO_SetBlack(false);
     VIDEO_Flush();
-    VIDEO_WaitVSync();
-    if (rmode->viTVMode & VI_NON_INTERLACE)
-        VIDEO_WaitVSync();
+    VIDEO_WaitForFlush();
 
     // Setup the fifo and then init the flipper
 
@@ -83,15 +75,14 @@ void wii_graphics::Initialize()
     GXColor clearColor = {0, 0, 0, 255};
     GX_SetCopyClear(clearColor, GX_MAX_Z24);
 
-    float yscale = GX_GetYScaleFactor(rmode->efbHeight, rmode->xfbHeight);
-    uint32_t xfbHeight = GX_SetDispCopyYScale(yscale);
-
     GX_SetViewport(0, 0, rmode->fbWidth, rmode->efbHeight, 0, 1);
     GX_SetScissor(0, 0, rmode->fbWidth, rmode->efbHeight);
+    GX_SetDispCopyFrame2Field(rmode->copy_interlaced);
     GX_SetDispCopySrc(0, 0, rmode->fbWidth, rmode->efbHeight);
-    GX_SetDispCopyDst(rmode->fbWidth, xfbHeight);
+    GX_SetDispCopyYScale(GX_GetYScaleFactor(rmode->efbHeight, rmode->xfbHeight));
+    GX_SetDispCopyDst(rmode->fbWidth, rmode->xfbHeight);
     GX_SetCopyFilter(rmode->aa, rmode->sample_pattern, GX_TRUE, rmode->vfilter);
-    GX_SetFieldMode(rmode->field_rendering, ((rmode->viHeight == 2 * rmode->xfbHeight) ? GX_ENABLE : GX_DISABLE));
+    GX_SetFieldMode(rmode->field_rendering, ((rmode->viHeight / rmode->xfbHeight == 2) ? GX_ENABLE : GX_DISABLE));
 
     // if (rmode->aa)
     //     GX_SetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
@@ -228,7 +219,7 @@ void wii_graphics::SwapBuffers()
     GX_DrawDone();
     SetNextFramebuffer(currentFramebuffer);
     VIDEO_Flush();
-    VIDEO_WaitVSync();
+    VIDEO_WaitForFlush();
     currentFramebuffer ^= 1;
 }
 
@@ -243,6 +234,6 @@ void wii_graphics::InitializeConsole()
         return;
 
     //console_init(frameBuffer[0], 200, 200, rmode->fbWidth, rmode->xfbHeight, rmode->fbWidth * VI_DISPLAY_PIX_SZ);
-    SYS_ConsoleInit(rmode, 0, 0, rmode->fbWidth, rmode->xfbHeight);
+    CON_InitEx(rmode, 0, 0, rmode->fbWidth, rmode->xfbHeight);
     isConsoleInitialized = true;
 }
