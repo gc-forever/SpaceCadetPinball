@@ -53,7 +53,10 @@ void wii_graphics::Initialize()
     //     rmode->viYOrigin = (VI_MAX_HEIGHT_NTSC - rmode->viHeight) / 2;
     // }
 
-    GX_AdjustForOverscan(rmode, rmode, 0, 16);
+    if ((rmode->viTVMode & 3) == VI_NON_INTERLACE)
+        GX_AdjustForOverscan(rmode, rmode, 0, 8);
+    else
+        GX_AdjustForOverscan(rmode, rmode, 0, 16);
 
     // Set some video properties
 
