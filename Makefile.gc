@@ -32,7 +32,7 @@ INCLUDES	:=
 # options for code generation
 #---------------------------------------------------------------------------------
 
-CFLAGS		=	-g -O2 -Wall $(MACHDEP) $(INCLUDE)
+CFLAGS		=	-g -O2 -Wall $(MACHDEP) $(INCLUDE) `$(PREFIX)pkg-config --cflags sdl2 SDL2_mixer`
 CXXFLAGS	=	$(CFLAGS)
 
 LDFLAGS		=	-g $(MACHDEP) -Wl,-Map,$(notdir $@).map
@@ -40,7 +40,7 @@ LDFLAGS		=	-g $(MACHDEP) -Wl,-Map,$(notdir $@).map
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
-LIBS	:=	`$(PREFIX)pkg-config --libs sdl SDL_mixer`
+LIBS	:=	`$(PREFIX)pkg-config --libs sdl2 SDL2_mixer`
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing

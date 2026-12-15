@@ -27,11 +27,11 @@ jobs:
     - name: Build SpaceCadetPinball
       run: |
         make -f Makefile.gc
-        mkdir -p sd/etc/timidity
-        mkdir -p sd/usr/share/timidity
+        mkdir -p sd/etc
+        mkdir -p sd/usr/share/midi
         cp SpaceCadetPinball.dol sd/apps/SpaceCadetPinball/default.dol
-        cp /usr/share/doc/freepats/examples/crude.cfg sd/etc/timidity/timidity.cfg
-        cp -r /usr/share/midi/freepats/* sd/usr/share/timidity
+        echo 'dir /usr/share/midi/freepats\n' | cat - /usr/share/doc/freepats/examples/crude.cfg > sd/etc/timidity.cfg
+        cp -r /usr/share/midi/freepats sd/usr/share/midi
       working-directory: SpaceCadetPinball
 
     - name: Upload artifacts
